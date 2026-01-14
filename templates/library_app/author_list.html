@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Authors - Library Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-person-badge"></i> Authors</h2>
+    <a href="{% url 'author_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add New Author
+    </a>
+</div>
+
+<div class="row">
+    {% for author in authors %}
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ author.name }}</h5>
+                {% if author.bio %}
+                    <p class="card-text">{{ author.bio|truncatewords:20 }}</p>
+                {% endif %}
+                <p class="card-text">
+                    <small class="text-muted">{{ author.books.count }} book(s) by this author</small>
+                </p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'author_update' author.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'author_delete' author.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">No authors found.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+

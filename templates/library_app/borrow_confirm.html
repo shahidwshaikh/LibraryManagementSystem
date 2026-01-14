@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Borrow Book - Library Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Confirm Borrowing</h4>
+            </div>
+            <div class="card-body">
+                <p>Are you sure you want to borrow <strong>"{{ book.title }}"</strong>?</p>
+                <p><strong>Author:</strong> {{ book.author.name }}</p>
+                <p><strong>Available Copies:</strong> {{ book.available_copies }}</p>
+                <p class="text-info">The due date will be set to 14 days from today.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'book_detail' book.pk %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success">Confirm Borrow</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

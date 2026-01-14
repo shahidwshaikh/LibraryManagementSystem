@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} - Library Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">{{ book.title }}</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Author:</strong> {{ book.author.name }}</p>
+                <p><strong>Category:</strong> {{ book.category.name|default:"N/A" }}</p>
+                {% if book.isbn %}
+                    <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+                {% endif %}
+                <p><strong>Total Copies:</strong> {{ book.total_copies }}</p>
+                <p><strong>Available Copies:</strong> 
+                    <span class="badge {% if book.is_available %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ book.available_copies }}
+                    </span>
+                </p>
+                {% if book.published_date %}
+                    <p><strong>Published Date:</strong> {{ book.published_date }}</p>
+                {% endif %}
+                {% if book.description %}
+                    <hr>
+                    <h5>Description</h5>
+                    <p>{{ book.description }}</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                {% if user.is_authenticated %}
+                    {% if user.profile.is_admin or user.profile.is_librarian %}
+                        <a href="{% url 'book_update' book.pk %}" class="btn btn-warning">Edit</a>
+                        <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger">Delete</a>
+                    {% endif %}
+                {% endif %}
+                {% if can_borrow %}
+                    <a href="{% url 'borrow_book' book.pk %}" class="btn btn-success">Borrow This Book</a>
+                {% elif user.is_authenticated and not book.is_available %}
+                    <button class="btn btn-secondary" disabled>Not Available</button>
+                {% endif %}
+                <a href="{% url 'book_list' %}" class="btn btn-secondary">Back to List</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Author Information</h5>
+            </div>
+            <div class="card-body">
+                <h6>{{ book.author.name }}</h6>
+                {% if book.author.bio %}
+                    <p>{{ book.author.bio|truncatewords:30 }}</p>
+                {% else %}
+                    <p class="text-muted">No biography available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

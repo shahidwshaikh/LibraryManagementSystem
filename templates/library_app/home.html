@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Library Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="jumbotron bg-light p-5 rounded mb-4">
+            <h1 class="display-4">Welcome to Library Management System</h1>
+            <p class="lead">Manage your library efficiently with our comprehensive system.</p>
+            <hr class="my-4">
+            <p>Browse books, manage borrowings, and explore our collection.</p>
+            <a class="btn btn-primary btn-lg" href="{% url 'book_list' %}" role="button">Browse Books</a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-book fs-1 text-primary"></i>
+                <h5 class="card-title mt-3">Browse Books</h5>
+                <p class="card-text">Explore our extensive collection of books.</p>
+                <a href="{% url 'book_list' %}" class="btn btn-primary">View All Books</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-tags fs-1 text-success"></i>
+                <h5 class="card-title mt-3">Categories</h5>
+                <p class="card-text">Find books by category.</p>
+                {% if user.is_authenticated %}
+                    {% if user.profile.is_admin or user.profile.is_librarian %}
+                        <a href="{% url 'category_list' %}" class="btn btn-success">Manage Categories</a>
+                    {% else %}
+                        <a href="{% url 'book_list' %}" class="btn btn-success">Browse by Category</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'book_list' %}" class="btn btn-success">Browse by Category</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-person-badge fs-1 text-info"></i>
+                <h5 class="card-title mt-3">My Borrowings</h5>
+                <p class="card-text">Track your borrowed books.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'my_borrowings' %}" class="btn btn-info">View My Books</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-info">Login to View</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="mb-4">Featured Books</h2>
+<div class="row">
+    {% for book in books %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ book.title }}</h5>
+                <p class="card-text">
+                    <strong>Author:</strong> {{ book.author.name }}<br>
+                    <strong>Category:</strong> {{ book.category.name|default:"N/A" }}<br>
+                    <strong>Available:</strong> {{ book.available_copies }}/{{ book.total_copies }}
+                </p>
+                <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-primary">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <p class="text-muted">No books available yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
